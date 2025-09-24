@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard Admin</title>
+  <link href="../assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+  <link href="../assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Dashboard Admin</h1>
+    <div>
+      <strong>CA total:</strong> <span id="admin-total-ca">0 €</span>
+    </div>
+    <div>
+      <strong>Utilisateurs totaux:</strong> <span id="admin-total-users">0</span>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/custom/supabase-config.js"></script>
+  <script src="../assets/js/custom/auth-forms.js"></script>
+  <script src="../assets/js/custom/roles.js"></script>
+  <script src="../assets/js/custom/session-manager.js"></script>
+  <script src="../assets/js/custom/dashboards/admin.js"></script>
+</body>
+</html>

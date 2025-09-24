@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard Partenaire</title>
+  <link href="../assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+  <link href="../assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Dashboard Partenaire</h1>
+    <div>
+      <strong>Chiffre d'affaires total:</strong> <span id="partner-total-ca">0 €</span>
+    </div>
+    <div>
+      <strong>Cashback reversé:</strong> <span id="partner-total-cashback">0 €</span>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/custom/supabase-config.js"></script>
+  <script src="../assets/js/custom/auth-forms.js"></script>
+  <script src="../assets/js/custom/roles.js"></script>
+  <script src="../assets/js/custom/session-manager.js"></script>
+  <script src="../assets/js/custom/dashboards/partenaire.js"></script>
+</body>
+</html>

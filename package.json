@@ -1,0 +1,16 @@
+{
+  "name": "corporate-minimal-site",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Site statique basé sur Metronic - Corporate Minimal",
+  "scripts": {
+    "dev": "serve -l 5173 .",
+    "preview": "serve -l 8080 ."
+  },
+  "devDependencies": {
+    "serve": "^14.2.1"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.4"
+  }
+}

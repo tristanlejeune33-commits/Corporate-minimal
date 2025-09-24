@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Espace Adhérent</title>
+  <link href="../assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+  <link href="../assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Espace Adhérent</h1>
+    <div>
+      <strong>Cashback total:</strong> <span id="adh-total-cashback">0 €</span>
+    </div>
+    <h2>Historique des transactions</h2>
+    <table class="table">
+      <thead><tr><th>ID</th><th>Montant</th><th>Cashback</th><th>Date</th></tr></thead>
+      <tbody id="adh-transactions-tbody"></tbody>
+    </table>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/custom/supabase-config.js"></script>
+  <script src="../assets/js/custom/auth-forms.js"></script>
+  <script src="../assets/js/custom/roles.js"></script>
+  <script src="../assets/js/custom/session-manager.js"></script>
+  <script src="../assets/js/custom/dashboards/adhérent.js"></script>
+</body>
+</html>

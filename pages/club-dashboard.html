@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard Club</title>
+  <link href="../assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+  <link href="../assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Dashboard Club</h1>
+    <div>
+      <strong>Commission totale:</strong> <span id="club-total-commission">0 €</span>
+    </div>
+    <h2>Adhérents</h2>
+    <table class="table">
+      <thead><tr><th>ID</th><th>User ID</th><th>Inscription</th></tr></thead>
+      <tbody id="club-adherents-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Metronic core bundles (required for dropdowns/menus) -->
+  <script src="../assets/plugins/global/plugins.bundle.js"></script>
+  <script src="../assets/js/scripts.bundle.js"></script>
+  <!-- Supabase (fallback CDN inside supabase-config if needed) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/custom/supabase-config.js"></script>
+  <script src="../assets/js/custom/session-manager.js"></script>
+  <script src="../assets/js/custom/roles.js"></script>
+  <script src="../assets/js/custom/auth-forms.js"></script>
+  <script src="../assets/js/custom/dashboards/club.js"></script>
+</body>
+</html>
