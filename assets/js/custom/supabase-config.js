@@ -170,10 +170,51 @@ class AuthManager {
         return this.currentUser
     }
 
-    // Redirection vers le tableau de bord
-    redirectToDashboard() {
-        // Ajuster le chemin selon ta structure
-        window.location.href = '/index.html'
+    // Redirection vers le bon tableau de bord selon le rôle
+    async redirectToDashboard() {
+        const client = window.getSupabase()
+        const toRoot = (rel) => {
+            try {
+                const p = window.location.pathname
+                const marker = '/corporate-minimal/'
+                const i = p.indexOf(marker)
+                if (i >= 0) {
+                    const base = p.slice(0, i + marker.length)
+                    return base + rel
+                }
+            } catch (_) {}
+            return '/' + rel.replace(/^\/+/, '')
+        }
+
+        try {
+            // Récupérer le rôle depuis la table profiles si possible, sinon user_metadata
+            const { data: userData } = await client.auth.getUser()
+            const user = userData?.user
+            let role = 'adherent'
+            if (user) {
+                // Essayer profil
+                const { data: profile } = await client
+                    .from('profiles')
+                    .select('role')
+                    .eq('id', user.id)
+                    .maybeSingle()
+                role = profile?.role || user.user_metadata?.role || 'adherent'
+            }
+
+            // Normaliser quelques alias FR/EN
+            const r = String(role || '').toLowerCase()
+            let target = 'index.html'
+            if (r === 'admin') target = 'pages/admin-dashboard.html'
+            else if (r === 'club') target = 'pages/club-dashboard.html'
+            else if (r === 'partner' || r === 'partenaire') target = 'pages/partner-dashboard.html'
+            else if (r === 'adherent' || r === 'member') target = 'pages/member-dashboard.html'
+            else target = 'index.html'
+
+            window.location.href = toRoot(target)
+        } catch (e) {
+            console.warn('Redirection par rôle échouée, retour à l\'accueil:', e)
+            window.location.href = '/index.html'
+        }
     }
 
     // Protéger une page (appeler dans les pages privées)

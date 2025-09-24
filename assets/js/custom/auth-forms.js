@@ -159,6 +159,13 @@ function initSignUpForm() {
             const metadata = {}
             if (firstName) metadata.first_name = firstName
             if (lastName) metadata.last_name = lastName
+            // Rôle provenant de la page (club, adherent, partner, member...)
+            const rawRole = form.querySelector('input[name="role"]')?.value?.trim().toLowerCase()
+            if (rawRole) {
+                // Normaliser quelques alias éventuels
+                const roleMap = { adherent: 'adherent', membre: 'adherent', member: 'adherent', club: 'club', partenaire: 'partner', partner: 'partner' }
+                metadata.role = roleMap[rawRole] || rawRole
+            }
 
             const result = await window.authManager.signUp(email, password, metadata)
             

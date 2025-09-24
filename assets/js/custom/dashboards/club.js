@@ -10,6 +10,39 @@ document.addEventListener('DOMContentLoaded', async () => {
   const clubId = profile.club_id
   if (!clubId) return
 
+  // Charger profil club et remplir le formulaire
+  try {
+    const { data: club, error: cErr } = await supabase
+      .from('clubs')
+      .select('*')
+      .eq('id', clubId)
+      .single()
+    if (cErr) throw cErr
+    const form = document.getElementById('club-profile-form')
+    if (form && club) {
+      ;['name','type','description','address','city','postal_code','contact_email','contact_phone'].forEach(f=>{
+        if (form.elements[f]) form.elements[f].value = club[f] || ''
+      })
+      if (form.elements['id']) form.elements['id'].value = club.id || ''
+      if (form.elements['created_at']) form.elements['created_at'].value = club.created_at ? new Date(club.created_at).toLocaleString() : ''
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault()
+        const payload = {}
+        ;['name','type','description','address','city','postal_code','contact_email','contact_phone'].forEach(f=>{
+          payload[f] = form.elements[f]?.value || null
+        })
+        const { error: upErr } = await supabase.from('clubs').update(payload).eq('id', clubId)
+        const msg = document.getElementById('club-messages')
+        if (upErr) {
+          console.error('Maj club:', upErr)
+          if (msg) msg.innerHTML = '<div class="alert alert-danger">Erreur lors de l\'enregistrement.</div>'
+        } else {
+          if (msg) msg.innerHTML = '<div class="alert alert-success">Enregistré.</div>'
+        }
+      })
+    }
+  } catch (e) { console.error('Club profile load/update error', e) }
+
   // Récupérer commissions
   const { data: commissions, error } = await supabase
     .from('commissions')

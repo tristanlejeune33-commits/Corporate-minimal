@@ -155,6 +155,22 @@
 
 // Correctifs globaux du menu latéral (initialisation Metronic + renommages)
 ;(function fixSidebarMenuAndRename(){
+    // Mode debug pour inspecter le menu: activer via ?debugMenu=1 (désactiver avec ?debugMenu=0) ou localStorage.setItem('debugMenu','1')
+    const debugMenu = (function(){
+        try {
+            const url = new URL(window.location.href)
+            if (url.searchParams.get('debugMenu') === '1') {
+                localStorage.setItem('debugMenu','1')
+                return true
+            }
+            if (url.searchParams.get('debugMenu') === '0') {
+                localStorage.removeItem('debugMenu')
+                return false
+            }
+            return localStorage.getItem('debugMenu') === '1'
+        } catch (_) { return localStorage.getItem('debugMenu') === '1' }
+    })()
+
     function ensureMenuInitialized() {
         try {
             // 1) Corriger un id invalide "#kt_app_sidebar_menu" s'il est présent dans le DOM
@@ -212,6 +228,46 @@
                     }
                 }
             })
+
+            // 6) Réinitialiser KTMenu pour prendre en compte les changements
+            try {
+                if (window.KTMenu && typeof window.KTMenu.createInstances === 'function') {
+                    window.KTMenu.createInstances()
+                }
+            } catch (_) { /* no-op */ }
+
+            // 7) Mode debug: journaliser la structure et forcer l'expansion visuelle
+            if (debugMenu) {
+                try {
+                    // Injecter un style de debug pour mieux voir les blocs
+                    if (!document.getElementById('menu-debug-style')) {
+                        const st = document.createElement('style')
+                        st.id = 'menu-debug-style'
+                        st.textContent = `
+                            .app-sidebar-menu .menu { outline: 2px dashed #6c5ce7; outline-offset: -2px; }
+                            .app-sidebar-menu .menu-item { outline: 1px dotted rgba(108,92,231,.5); }
+                            .app-sidebar-menu .menu-item.menu-accordion.here > .menu-sub { display: block !important; }
+                        `
+                        document.head.appendChild(st)
+                    }
+                    const items = Array.from(menuRoot.querySelectorAll(':scope > .menu-item'))
+                    console.groupCollapsed('[MenuDebug] Structure principale')
+                    console.log('KTMenu présent:', !!window.KTMenu)
+                    console.log('Nb éléments racine:', items.length)
+                    items.forEach((it, idx) => {
+                        const title = (it.querySelector(':scope > .menu-link .menu-title, :scope > .menu-toggle .menu-title')?.textContent || '').trim()
+                        const hasSub = !!it.querySelector(':scope > .menu-sub')
+                        console.log(`#${idx+1}`, { title, hasSub, classes: it.className })
+                        // Forcer l'expansion pour inspection
+                        if (hasSub) {
+                            it.classList.add('here','show')
+                            const sub = it.querySelector(':scope > .menu-sub')
+                            sub && sub.classList.add('show')
+                        }
+                    })
+                    console.groupEnd()
+                } catch (_) { /* no-op */ }
+            }
         } catch (_) { /* no-op */ }
     }
 
@@ -370,6 +426,39 @@ class SessionManager {
         // Insérer la section utilisateur au début
         menu.insertAdjacentHTML('afterbegin', userSection)
         
+        // Ajouter un bloc Administration pour les admins
+        if (this.isAdmin(user) && !menu.querySelector('[data-copilot-admin-menu="true"]')) {
+            const adminDashboardUrl = this.computeAppUrl('pages/admin-dashboard.html')
+            const permissionsUrl = this.computeAppUrl('pages/permissions.html')
+            const rolesUrl = this.computeAppUrl('pages/roles/list.html')
+
+            const adminSection = `
+                <div class="menu-item pt-5" data-copilot-admin-menu="true">
+                    <div class="menu-content"><span class="menu-heading fw-bold text-uppercase fs-7">Administration</span></div>
+                </div>
+                <div class="menu-item" data-copilot-admin-menu="true">
+                    <a class="menu-link" href="${adminDashboardUrl}">
+                        <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                        <span class="menu-title">Tableau de bord admin</span>
+                    </a>
+                </div>
+                <div class="menu-item" data-copilot-admin-menu="true">
+                    <a class="menu-link" href="${permissionsUrl}">
+                        <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                        <span class="menu-title">Permissions</span>
+                    </a>
+                </div>
+                <div class="menu-item" data-copilot-admin-menu="true">
+                    <a class="menu-link" href="${rolesUrl}">
+                        <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                        <span class="menu-title">Rôles</span>
+                    </a>
+                </div>
+            `
+            // Insérer le bloc admin juste avant le bloc déconnexion (que l'on ajoute ensuite)
+            menu.insertAdjacentHTML('beforeend', adminSection)
+        }
+
         // Ajouter la section déconnexion à la fin
         menu.insertAdjacentHTML('beforeend', logoutSection)
 
@@ -541,6 +630,27 @@ class SessionManager {
         // Fallbacks
         if (window.location.pathname.includes('/pages/')) return 'settings.html'
         return 'pages/settings.html'
+    }
+
+    // Construire une URL robuste vers un chemin applicatif sous corporate-minimal (ex: pages/xxx.html)
+    computeAppUrl(relPath) {
+        try {
+            const path = window.location.pathname.replace(/\\\\/g, '/');
+            const marker = '/corporate-minimal/'
+            const ix = path.indexOf(marker)
+            if (ix !== -1) {
+                const root = window.location.origin ? `${window.location.origin}${path.substring(0, ix + marker.length)}` : path.substring(0, ix + marker.length)
+                if (!window.location.origin) {
+                    const after = path.substring(ix + marker.length)
+                    const depth = (after.match(/\//g) || []).length - 1
+                    const up = '../'.repeat(Math.max(0, depth))
+                    return up + relPath
+                }
+                return root + relPath
+            }
+        } catch (_) {}
+        // Fallback relatif si on est déjà dans corporate-minimal
+        return relPath
     }
 
     // Construire une URL robuste vers les pages d'auth
@@ -781,16 +891,30 @@ class SessionManager {
 
     // Masquer les sections admin pour les utilisateurs non connectés
     hideAdminSections() {
-        // Rechercher et masquer les sections admin
-        const adminHeading = document.querySelector('.menu-heading:contains("Admin")')
-        if (adminHeading) {
-            let currentElement = adminHeading.closest('.menu-item')
-            while (currentElement && currentElement.nextElementSibling) {
-                currentElement = currentElement.nextElementSibling
-                if (currentElement.querySelector('.menu-heading')) break
-                currentElement.style.display = 'none'
-            }
-        }
+        // Rechercher et masquer les sections admin (y compris celles injectées)
+        try {
+            document.querySelectorAll('[data-copilot-admin-menu="true"]').forEach(el => {
+                el.style.display = 'none'
+            })
+            // Masquer aussi les headings contenant "Admin" ou "Administration"
+            document.querySelectorAll('.menu-heading').forEach(head => {
+                const t = (head.textContent||'').toLowerCase()
+                if (t.includes('admin')) {
+                    const item = head.closest('.menu-item')
+                    if (item) item.style.display = 'none'
+                }
+            })
+        } catch (_) { /* no-op */ }
+    }
+
+    // Déterminer si l'utilisateur est admin (métadonnées ou usurpation)
+    isAdmin(user) {
+        try {
+            const imp = (this.impersonation || '').toLowerCase()
+            if (imp === 'admin' || imp === 'super') return true
+            const role = (user && (user.user_metadata?.role || user.app_metadata?.role || '')).toLowerCase()
+            return role === 'admin' || role === 'super'
+        } catch (_) { return false }
     }
 
     // Gérer la déconnexion

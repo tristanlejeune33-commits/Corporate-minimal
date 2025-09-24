@@ -1,0 +1,8 @@
+{
+  "public": ".",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/extended/multi-steps-sign-up", "destination": "/auth/extended/multi-steps-sign-up.html" },
+    { "source": "/auth/multi-steps-sign-up", "destination": "/auth/extended/multi-steps-sign-up.html" }
+  ]
+}

@@ -18,10 +18,11 @@ var KTComponents={init:function(){KTApp.init(),KTDrawer.init(),KTMenu.init(),KTS
         INVITE: 'invite'
       };
 
-      // Build absolute-root paths so links work from any nested page
+      // Build relative paths (resolved via <base href="..."> in pages)
       var toRoot = function (p) {
-        if (!p) return '/';
-        return ('/' + p).replace(/\/+/g, '/');
+        if (!p) return '';
+        // Ensure no leading slash so it stays relative to <base href>
+        return String(p).replace(/^\/+/, '');
       };
 
       // Query string helper
@@ -50,6 +51,14 @@ var KTComponents={init:function(){KTApp.init(),KTDrawer.init(),KTMenu.init(),KTS
       }
 
       var currentRole = getRole();
+      // Heuristic: if user lands directly on /pages/club/* and role not set, assume CLUB
+      try {
+        var lp = (window.location.pathname||'').toLowerCase();
+        if ((currentRole === Roles.INVITE || !currentRole) && lp.indexOf('/pages/club/') !== -1) {
+          setRole(Roles.CLUB);
+          currentRole = Roles.CLUB;
+        }
+      } catch(_){}
 
       // Additional route-guard: for CLUB, restrict access to Contacts & Customers only (HTML pages). Assets are always allowed.
       (function(){
@@ -61,10 +70,11 @@ var KTComponents={init:function(){KTApp.init(),KTDrawer.init(),KTMenu.init(),KTS
               if (!/\.html($|[?#])/.test(pl)) return true;
               if (pl.indexOf('/assets/') !== -1) return true;
               if (pl.endsWith('/index.html') || pl === '/' ) return true;
-              if (pl.indexOf('/pages/contacts/club/') !== -1) return true; // club-specific
+              if (pl.indexOf('/pages/club/') !== -1) return true; // new club base
+              if (pl.indexOf('/pages/contacts/club/') !== -1) return true; // legacy club-specific
               if (pl.indexOf('/pages/contacts/') !== -1) return true; // generic pages
               if (pl.indexOf('/contacts/') !== -1) return true; // legacy
-              if (pl.indexOf('/pages/customers/club/') !== -1) return true; // club-specific customers
+              if (pl.indexOf('/pages/customers/club/') !== -1) return true; // legacy club-specific customers
               if (pl.indexOf('/pages/customers/') !== -1) return true;
               return false;
             };
@@ -92,18 +102,18 @@ var KTComponents={init:function(){KTApp.init(),KTDrawer.init(),KTMenu.init(),KTS
           return [
             { heading: 'Espace Club', items: [
               {
-                title: 'Contacts',
+                title: 'Adhérents (Contact)',
                 subitems: [
-                  { title: 'Ajouter contact', href: toRoot('pages/contacts/club/add-contact.html') },
-                  { title: 'Modifier contact', href: toRoot('pages/contacts/club/edit-contact.html') },
-                  { title: 'Voir contact', href: toRoot('pages/contacts/club/view-contact.html') }
+                  { title: 'Ajouter contact', href: toRoot('pages/club/adherents/add.html') },
+                  { title: 'Modifier contact', href: toRoot('pages/club/adherents/edit.html') },
+                  { title: 'Voir contact', href: toRoot('pages/club/adherents/view.html') }
                 ]
               },
               {
-                title: 'CuZstomers',
+                title: 'Partenaires',
                 subitems: [
-                  { title: 'Customer Listing', href: toRoot('pages/customers/club/list.html') },
-                  { title: 'Customer Details', href: toRoot('pages/customers/club/details.html') }
+                  { title: 'Liste des partenaires', href: toRoot('pages/club/partenaires/list.html') },
+                  { title: 'Détails du partenaire', href: toRoot('pages/club/partenaires/view.html') }
                 ]
               }
             ]}
@@ -133,10 +143,10 @@ var KTComponents={init:function(){KTApp.init(),KTDrawer.init(),KTMenu.init(),KTS
               ]
             },
             {
-              title: 'Customers',
+              title: 'Partenaires',
               subitems: [
-                { title: 'Customer Listing', href: toRoot('pages/customers/list.html') },
-                { title: 'Customer Details', href: toRoot('pages/customers/details.html') }
+                { title: 'Liste des partenaires', href: toRoot('pages/customers/list.html') },
+                { title: 'Détails du partenaire', href: toRoot('pages/customers/details.html') }
               ]
             },
             { title: 'Calendrier', href: toRoot('pages/calendar.html') },
@@ -150,7 +160,7 @@ var KTComponents={init:function(){KTApp.init(),KTDrawer.init(),KTMenu.init(),KTS
 
       // Render menu based on role
       var renderMenu = function(role) {
-        var menu = document.querySelector('.app-sidebar-menu .menu.menu-column.menu-rounded.menu-sub-indention.fw-semibold.fs-6');
+        var menu = document.getElementById('kt_app_sidebar_menu');
         if (!menu) return;
         var html = '';
         html += '<div class="menu-item">\n' +
@@ -190,9 +200,23 @@ var KTComponents={init:function(){KTApp.init(),KTDrawer.init(),KTMenu.init(),KTS
         });
 
         menu.innerHTML = html;
+        // Re-init KTMenu so accordion triggers work after dynamic injection
+        try { if (window.KTMenu && KTMenu.init) { KTMenu.init(); } } catch (_) {}
       };
 
       renderMenu(currentRole);
+      // Auto-expand first submenu for Club so users see items immediately
+      try {
+        if (currentRole === Roles.CLUB) {
+          var _menu = document.getElementById('kt_app_sidebar_menu');
+          var firstItem = _menu && _menu.querySelector('.menu-item[data-kt-menu-trigger]');
+          if (firstItem) {
+            firstItem.classList.add('show');
+            var firstSub = firstItem.querySelector('.menu-sub');
+            if (firstSub) firstSub.classList.add('show');
+          }
+        }
+      } catch(_){}
 
       // Ensure submenu clicks always navigate: some menu handlers prevent navigation
       try {

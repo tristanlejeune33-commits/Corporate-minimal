@@ -13,6 +13,70 @@
     <div>
       <strong>Commission totale:</strong> <span id="club-total-commission">0 €</span>
     </div>
+    <hr/>
+    <div class="card card-flush mt-5">
+      <div class="card-header">
+        <div class="card-title"><h2 class="mb-0">Profil du club</h2></div>
+      </div>
+      <div class="card-body">
+        <div id="club-messages" class="mb-5"></div>
+        <form id="club-profile-form" class="row g-6">
+          <div class="col-12">
+            <h3 class="fs-6 fw-bold mb-3">Informations générales</h3>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Nom du club</label>
+            <input class="form-control" name="name" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Type</label>
+            <input class="form-control" name="type" placeholder="Association, Sport, Culture..." />
+          </div>
+          <div class="col-12">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" name="description" rows="2"></textarea>
+          </div>
+          <div class="col-12 mt-3">
+            <h3 class="fs-6 fw-bold mb-3">Coordonnées</h3>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Adresse</label>
+            <input class="form-control" name="address" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Ville</label>
+            <input class="form-control" name="city" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Code postal</label>
+            <input class="form-control" name="postal_code" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email de contact</label>
+            <input type="email" class="form-control" name="contact_email" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Téléphone de contact</label>
+            <input class="form-control" name="contact_phone" />
+          </div>
+          <div class="col-12 mt-3">
+            <h3 class="fs-6 fw-bold mb-3">Métadonnées</h3>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">ID</label>
+            <input class="form-control" name="id" disabled />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Créé le</label>
+            <input class="form-control" name="created_at" disabled />
+          </div>
+          <div class="col-12 d-flex gap-2 mt-4">
+            <button id="club-save-btn" class="btn btn-primary" type="submit">Enregistrer</button>
+            <small class="text-muted">Ces informations seront visibles par vos adhérents.</small>
+          </div>
+        </form>
+      </div>
+    </div>
     <h2>Adhérents</h2>
     <table class="table">
       <thead><tr><th>ID</th><th>User ID</th><th>Inscription</th></tr></thead>

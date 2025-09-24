@@ -13,6 +13,55 @@
     <div>
       <strong>Cashback total:</strong> <span id="adh-total-cashback">0 €</span>
     </div>
+    <hr/>
+    <div class="card card-flush mt-5">
+      <div class="card-header">
+        <div class="card-title"><h2 class="mb-0">Mon profil adhérent</h2></div>
+      </div>
+      <div class="card-body">
+        <div id="adh-messages" class="mb-5"></div>
+        <form id="adh-profile-form" class="row g-6">
+          <div class="col-12">
+            <h3 class="fs-6 fw-bold mb-3">Informations personnelles</h3>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Nom complet</label>
+            <input class="form-control" name="full_name" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" name="email" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Téléphone</label>
+            <input class="form-control" name="phone" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Date de naissance</label>
+            <input type="date" class="form-control" name="birth_date" />
+          </div>
+          <div class="col-12 mt-3">
+            <h3 class="fs-6 fw-bold mb-3">Statut & métadonnées</h3>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Statut</label>
+            <input class="form-control" name="status" disabled />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">ID adhérent</label>
+            <input class="form-control" name="id" disabled />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Créé le</label>
+            <input class="form-control" name="created_at" disabled />
+          </div>
+          <div class="col-12 d-flex gap-2 mt-4">
+            <button id="adh-save-btn" class="btn btn-primary" type="submit">Enregistrer</button>
+            <small class="text-muted">Le statut peut être géré par le club.</small>
+          </div>
+        </form>
+      </div>
+    </div>
     <h2>Historique des transactions</h2>
     <table class="table">
       <thead><tr><th>ID</th><th>Montant</th><th>Cashback</th><th>Date</th></tr></thead>

@@ -2,7 +2,7 @@
 // Montre l'historique des transactions et le cashback
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await rolesUtils.requireRole(['adherent'])
+  await rolesUtils.requireRole(['adherent','member'])
 
   const profile = await rolesUtils.getCurrentProfile()
   if (!profile) return
@@ -18,6 +18,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.error('Aucun adhérent:', aErr)
     return
   }
+
+  // Remplir formulaire profil adhérent
+  try {
+    const form = document.getElementById('adh-profile-form')
+    if (form && adherent) {
+      ;['full_name','email','phone','birth_date','status'].forEach(f=>{
+        if (form.elements[f]) form.elements[f].value = adherent[f] || ''
+      })
+      if (form.elements['id']) form.elements['id'].value = adherent.id || ''
+      if (form.elements['created_at']) form.elements['created_at'].value = adherent.created_at ? new Date(adherent.created_at).toLocaleString() : ''
+      form.addEventListener('submit', async (e)=>{
+        e.preventDefault()
+        const payload = {}
+        ;['full_name','email','phone','birth_date'].forEach(f=>{
+          payload[f] = form.elements[f]?.value || null
+        })
+        const { error: upErr } = await supabase.from('adherents').update(payload).eq('id', adherent.id)
+        const msg = document.getElementById('adh-messages')
+        if (upErr) {
+          console.error('Maj adherent:', upErr)
+          if (msg) msg.innerHTML = '<div class="alert alert-danger">Erreur lors de l\'enregistrement.</div>'
+        } else {
+          if (msg) msg.innerHTML = '<div class="alert alert-success">Enregistré.</div>'
+        }
+      })
+    }
+  } catch(e) { console.error('Adherent profile load/update error', e) }
 
   // Récupérer transactions
   const { data: transactions, error: tErr } = await supabase
